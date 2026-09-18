@@ -1,0 +1,5 @@
+subject,session,condition,state,phase,path,start_s,stop_s,ica_policy,approved
+S001,visit_pair_01,eyes_closed,MW,pre,S001_pre.edf,0,180,matched_reviewed_pipeline,false
+S001,visit_pair_01,eyes_closed,MW,post,S001_post.edf,0,180,matched_reviewed_pipeline,false
+S001,visit_pair_01,eyes_closed,FA,pre,S001_pre.edf,180,360,matched_reviewed_pipeline,false
+S001,visit_pair_01,eyes_closed,FA,post,S001_post.edf,180,360,matched_reviewed_pipeline,false

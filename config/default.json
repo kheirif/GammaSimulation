@@ -1,0 +1,11 @@
+{
+  "highpass_hz": 1.0,
+  "lowpass_hz": 80.0,
+  "line_frequency_hz": null,
+  "epoch_seconds": 2.0,
+  "reject_uv": 150.0,
+  "flat_uv": 0.5,
+  "reference": "average",
+  "bad_channels": [],
+  "trim_seconds": 2.0
+}
