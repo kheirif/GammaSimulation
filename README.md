@@ -101,6 +101,49 @@ Every recording segment produces:
 
 A paired run additionally produces `manifest_used.csv`, `provenance.json` with input checksums, exact configuration and package versions, `recording_features.csv`, `session_pairs.csv`, `subject_pairs.csv`, `paired_statistics.csv`, paired gamma plots, and `summary.json`. Run completion does not substitute for human QC. Retained durations can differ after rejection; equal retained duration is a planned sensitivity analysis.
 
+## Fixed ROI analysis and paired QC audit (optional)
+
+The exploratory channel-level statistics remain available. A single **owner-specified**
+40 Hz ROI contrast can additionally be computed with `--roi-spec`. The shipped
+`examples/roi_spec_draft.json` is an **illustration**, not a scientifically
+approved or preregistered endpoint. It proposes eyes-closed MW, log10 absolute
+38–42 Hz power and P3/Pz/P4/O1/O2; these choices require review against the
+actual channel montage and study protocol. The example sets
+`locked_before_analysis: false` intentionally.
+
+Create a reviewed JSON copy **outside the repository**, fix its condition,
+state, feature and *exact* ROI channels prior to inspecting effects, and only
+then set `locked_before_analysis: true` to attest that design decision.
+That flag is an owner attestation, **not independent proof of preregistration**
+and cannot turn post hoc choices into a confirmatory test.
+
+```bash
+gammasim run --manifest data/metadata/reviewed_manifest.csv \
+  --data-root data/raw --config config/default.json \
+  --roi-spec data/metadata/roi_reviewed.json --out results/run_with_roi
+```
+
+The new ROI CSVs are `roi_recording_features.csv`,
+`roi_session_pairs.csv`, `roi_subject_pairs.csv`, and
+`roi_statistics.csv`. ROI log10 power is the **equal-channel mean of each
+recording's median epoch log10 powers**. Every specified channel must exist
+in every matching recording; missing channels cause a hard error instead of
+quietly redefining the ROI. A nonfinite channel value makes that recording
+ROI nonfinite and excludes the affected session pair from ROI inference.
+Eligible repeated sessions are averaged within each participant, and no
+population p-value is calculated for a single participant. The ROI result
+also reports `10 ** mean_delta` as the geometric post/pre power ratio.
+
+Every manifest run also writes `recording_qc_summary.csv` and
+`pair_quality_summary.csv`. The latter flags pairs with less than 60 seconds
+retained, an accepted-duration ratio below 0.8, or more than 25% epochs
+rejected. These are **provisional triage thresholds**, not scientific inclusion
+criteria and not automatic exclusions. A clean numerical audit does not
+certify that 40 Hz power is neural rather than EMG/electrical artifact.
+Human QC, protocol validation, matching of acquisition/ICA histories and,
+where possible, a sham comparator remain necessary. The summary file
+reports whether numeric flags were raised and always marks human QC pending.
+
 ## Next steps
 
 1. Supply the remaining EDFs and resolve the sample filename, control-row ambiguity, meanings/timings of MW/FA, and run matching.

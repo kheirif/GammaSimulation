@@ -1,0 +1,7 @@
+{
+  "condition": "eyes_closed",
+  "state": "MW",
+  "feature": "gamma_40_log10_power_uv2",
+  "channels": ["P3", "Pz", "P4", "O1", "O2"],
+  "locked_before_analysis": false
+}

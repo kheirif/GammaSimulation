@@ -66,7 +66,7 @@ Mandatory review outputs are raw/processed traces, raw/processed PSD, channel am
 
 ## 5. Feature specification
 
-Freeze one primary outcome, one task contrast, and one electrode region before testing. A candidate primary outcome is the pre/post change in `log10` absolute 38–42 Hz band power, summarized across a prespecified posterior region (for example P3, Pz, P4, O1, O2, when verified and available at both visits). This is a proposed ROI, not a region selected from an observed effect. If a required channel fails QC, use a predefined common subset or exclude the pair according to a documented minimum; do not change regions to improve the result. The starter reports exploratory features per channel; it does not implement this proposed ROI endpoint or a confirmatory primary-test branch.
+Freeze one primary outcome, one task contrast, and one electrode region before testing. A candidate primary outcome is the pre/post change in `log10` absolute 38–42 Hz band power, summarized across a prespecified posterior region (for example P3, Pz, P4, O1, O2, when verified and available at both visits). This is a proposed ROI, not a region selected from an observed effect. If a required channel fails QC, use a predefined common subset or exclude the pair according to a documented minimum; do not change regions to improve the result. The starter reports exploratory features per channel and now supports an **optional** fixed-channel ROI endpoint through an owner-reviewed JSON specification and `--roi-spec`. The example configuration is a draft, not an approved primary endpoint; the code cannot verify when an analysis plan was locked or make a post hoc choice confirmatory. All required channels must be present at both visits.
 
 The starter estimates PSD using SciPy Welch with two-second Hann windows, DC removal, and 50% overlap when the analysis epoch is longer than two seconds. Integrate PSD over band limits, keeping PSD units (V²/Hz) distinct from power units (V² or µV²). Preserve channel-level features before aggregation. A single Welch segment per two-second epoch provides a windowed periodogram; precision comes from aggregation over eligible epochs, not zero-padding. Window duration, overlap, and FFT length must be recorded explicitly; see the corresponding concepts in the [MNE Welch PSD parameters](https://mne.tools/stable/generated/mne.time_frequency.psd_array_welch.html).
 
@@ -82,7 +82,7 @@ The starter estimates PSD using SciPy Welch with two-second Hann windows, DC rem
 | Time-domain features | Standard deviation/variance, RMS, peak-to-peak amplitude, line length, Hjorth mobility and complexity; record units and definitions, keep sampling rate/filtering identical |
 | Optional later features | Spectral entropy and separation of narrowband peaks from the aperiodic spectrum, with model-fit QC and fixed fitting range |
 
-The starter computes every feature within each retained epoch and then takes its median per channel/recording. Log-power summaries are the median of per-epoch log10 powers; relative-power and local-contrast summaries are medians of the per-epoch ratios or dB contrasts. These need not equal a ratio of aggregated powers or the corresponding feature computed from the mean PSD. Nonfinite feature values are omitted and each feature retains its valid-epoch count. PSD plots instead show the mean accepted-epoch PSD. The proposed ROI summary would be an additional stage. Preserve per-epoch distributions for QC without treating those epochs as independent study participants. Treat connectivity, cross-frequency coupling, and source localization as later work requiring a separate specification and stronger control of reference, volume conduction, sample size, and artifact.
+The starter computes every feature within each retained epoch and then takes its median per channel/recording. Log-power summaries are the median of per-epoch log10 powers; relative-power and local-contrast summaries are medians of the per-epoch ratios or dB contrasts. These need not equal a ratio of aggregated powers or the corresponding feature computed from the mean PSD. Nonfinite feature values are omitted and each feature retains its valid-epoch count. PSD plots instead show the mean accepted-epoch PSD. The optional ROI stage averages fixed, prespecified channel-level log10 powers once per recording, then averages paired repeats within participant before inference. Missing channels block ROI analysis; nonfinite ROI channels exclude the affected complete session pair. Preserve per-epoch distributions for QC without treating those epochs as independent study participants. Treat connectivity, cross-frequency coupling, and source localization as later work requiring a separate specification and stronger control of reference, volume conduction, sample size, and artifact.
 
 During-stimulation analysis additionally needs verified onsets and a stimulus reference or event timing for phase-locking. A narrow 40 Hz peak alone can also arise from device/electrical artifact. Compare matched off/sham intervals and device controls where available. Do not calculate stimulus phase-locking from an unmarked post-rest file.
 
@@ -120,3 +120,20 @@ These durations are planning estimates, conditional on data availability and pro
 6. Stimulation frequency verification, daily session duration/adherence, time since the last exposure, and matched control/sham availability.
 7. Behavioral outcome definition, units, participant linkage, and whether its five rows are people, trials, sessions, or another unit.
 8. Which task/ROI is the primary scientific target and which practical QC minimums should govern inclusion.
+
+## 9. Implementation follow-up (November 2026)
+
+An opt-in ROI summary and a paired QC triage table were added to the research branch.
+The ROI JSON requires exactly one condition, state, log10 power feature, an explicit
+set of two or more EEG channels, and an owner attestation about prior locking.
+The starter never infers an ROI from observed effect size. With one independent
+participant, ROI output is descriptive, with no population p-value.
+
+For each pre/post pair, the pipeline now records accepted epoch counts/duration,
+rejection fractions, a duration-balance ratio and provisional numeric QC flags.
+The illustrative review triggers are <60 s accepted, a duration ratio below
+0.8, and >25% epochs rejected. They **do not** exclude data or certify quality.
+The intended locked scientific inclusion criteria, hardware bandwidth, gamma
+muscle artifact review, exact MW/FA boundaries and raw-vs-cleaned provenance are
+still unresolved. Do not infer stimulation causality from uncontrolled pre/post
+comparisons or infer population effects from multiple EEG runs in one person.
