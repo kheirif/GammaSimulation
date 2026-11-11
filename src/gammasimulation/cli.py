@@ -29,6 +29,7 @@ def main(argv=None):
     run.add_argument('--manifest', required=True)
     run.add_argument('--data-root', required=True)
     run.add_argument('--config')
+    run.add_argument('--roi-spec', help='JSON specification of one fixed ROI contrast; never inferred from outcomes')
     run.add_argument('--out', required=True)
     demo = sub.add_parser('demo', help='Generate labeled synthetic EDFs and run the pipeline')
     demo.add_argument('--out', required=True)
@@ -67,7 +68,8 @@ def main(argv=None):
             analyze_edf(args.edf, out, config=config, start_s=args.start, stop_s=args.stop)
             print(f'QC outputs: {out}; task boundaries and condition remain unassigned.')
         elif args.command == 'run':
-            result = run_manifest(args.manifest, args.data_root, args.out, config=config)
+            result = run_manifest(args.manifest, args.data_root, args.out, config=config,
+                                  roi_spec_path=args.roi_spec)
             print(f'{len(result)} feature contrasts written to {args.out}')
         else:
             from .demo import create_demo
